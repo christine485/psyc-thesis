@@ -71,6 +71,7 @@ function Challenge({ index, selections, select }) {
   const choice = round.prints.includes(selections[round.family]) ? selections[round.family] : null;
   const result = useRef(null);
   const chosenHere = useRef(false);
+  const introduce = useRef(!choice).current;
 
   useEffect(() => {
     if (choice && chosenHere.current) result.current?.focus({ preventScroll: true });
@@ -78,13 +79,11 @@ function Challenge({ index, selections, select }) {
 
   const answer = round.answers.map((file) => `Print ${labels[round.prints.indexOf(file)]}`).join(' and ');
 
-  return <section className="challenge shell" aria-labelledby="page-title">
+  return <section className={`challenge shell${introduce ? ' has-intro' : ''}`} aria-labelledby="page-title">
     <div className="challenge-intro">
-      <div>
-        <p className="eyebrow">Round {index + 1} of {rounds.length}</p>
-        <h1 id="page-title" tabIndex={-1}>Which print feels<br className="desktop-break"/> like <em>{round.room.name.toLowerCase()}?</em></h1>
-      </div>
-      <p className="challenge-instruction">Choose the texture that best matches the feeling. You’ll see the study’s answer right away.</p>
+      <p className="eyebrow round-label">Round {index + 1} of {rounds.length}</p>
+      <h1 id="page-title" tabIndex={-1}>Which print feels like <em>{round.room.name.toLowerCase()}?</em></h1>
+      <p className="challenge-instruction">Choose the texture that best matches the feeling.</p>
     </div>
     <div className="challenge-grid">
       {round.prints.map((file, i) => {
@@ -92,6 +91,7 @@ function Challenge({ index, selections, select }) {
         const yours = choice === file;
         return <button key={file} type="button"
           className={`challenge-print${correct ? ' is-answer' : ''}${yours ? ' is-selected' : ''}`}
+          style={{ '--print-order': i }}
           disabled={Boolean(choice)}
           aria-label={`Choose print ${labels[i]}`}
           aria-describedby={`art-${i}`}
@@ -395,7 +395,7 @@ function App() {
     <h1 tabIndex={-1}>This gallery has moved</h1><a href="#rooms">Enter the gallery</a>
   </section>;
 
-  return <div className={`exhibit-app ${route === 'rooms' ? 'at-hall' : ''} ${route === 'room' ? 'at-collection' : ''}`}>
+  return <div className={`exhibit-app ${route === 'rooms' ? 'at-hall' : ''} ${route === 'room' ? 'at-collection' : ''} ${challenge ? 'at-challenge' : ''}`}>
     <a className="skip" href="#main" onClick={(event) => { event.preventDefault(); main.current.focus(); }}>Skip to the exhibition</a>
     <Header route={route}/>
     <main id="main" tabIndex={-1} ref={main}>{content}</main>
