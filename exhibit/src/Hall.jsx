@@ -42,7 +42,7 @@ function stone() {
 function plaque(room) {
   return texture(256, (context) => {
     context.fillStyle = '#242424';
-    context.fillRect(0, 70, 256, 116);
+    context.fillRect(0, 70, 256, room.mentionOnly ? 158 : 116);
     context.fillStyle = '#f5f5f5';
     context.font = '38px Georgia, serif';
     context.textAlign = 'center';
@@ -50,6 +50,11 @@ function plaque(room) {
     context.font = '21px sans-serif';
     context.fillStyle = '#dedede';
     context.fillText(room.chinese, 128, 153, 225);
+    if (room.mentionOnly) {
+      context.font = '17px sans-serif';
+      context.fillText('At least one mention', 128, 184, 225);
+      context.fillText('至少一人提及', 128, 207, 225);
+    }
   });
 }
 

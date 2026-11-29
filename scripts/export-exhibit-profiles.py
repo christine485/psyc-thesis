@@ -12,6 +12,7 @@ from PIL import Image
 
 
 FAMILIES = ("HAP", "ANG", "SAD", "FEA", "DIS", "ANX", "SUR", "CON", "AMU", "SER")
+MENTION_ONLY = {"CON", "AMU"}
 ROOT = Path(__file__).resolve().parents[1]
 STIMULI = ROOT / "docs" / "stimuli"
 OUTPUT = ROOT / "exhibit" / "src" / "collection.json"
@@ -75,16 +76,16 @@ def make_collection(images: dict) -> dict:
     for file, row in sorted(images.items()):
         mentions = row["mentions"]
         best = max(mentions.values())
-        leaders = [family for family, count in mentions.items() if count == best]
-        if best > 0 and len(leaders) == 1:
-            assignments[leaders[0]].append(file)
+        for family, count in mentions.items():
+            if count > 0 and (count == best or family in MENTION_ONLY):
+                assignments[family].append(file)
 
     rooms = {}
     for family in FAMILIES:
         files = assignments[family]
         cover = max(files, key=lambda file: (mention_rate(file, family), images[file]["eligible"]), default=None)
         prints = [cover, *(file for file in files if file != cover)] if cover else []
-        rooms[family] = {"cover": cover, "prints": prints}
+        rooms[family] = {"cover": cover, "prints": prints, "mentionOnly": family in MENTION_ONLY}
 
     rounds = []
     for family, files in ROUNDS:
