@@ -5,8 +5,7 @@ import { bays } from './room-layout.js';
 import './style.css';
 
 const Hall = lazy(() => import('./Hall.jsx'));
-const title = 'When Textures Share a Feeling';
-const subtitle = 'An Exploratory Study of Visual Similarity and Emotion Words in Abstract Images';
+const studyTitle = 'When Textures Share a Feeling: An Exploratory Study of Visual Similarity and Emotion Words in Abstract Images';
 const sessionKey = 'texture-exhibition-choices-v2';
 const labels = ['A', 'B', 'C'];
 
@@ -56,12 +55,15 @@ function Image({ file, eager = false, id }) {
     loading={eager ? 'eager' : 'lazy'} decoding="async"/>;
 }
 
+function Bilingual({ en, zh }) {
+  return <span className="bilingual">{en}{' '}<span className="translation" lang="zh-Hant">{zh}</span></span>;
+}
+
 function Header({ route }) {
   return <header className="masthead">
-    <a href="#challenge" className="wordmark">{title}</a>
-    <nav aria-label="Exhibition">
-      <a href="#challenge" aria-current={route === 'challenge' ? 'location' : undefined}>Challenge</a>
-      <a href="#rooms" aria-current={route === 'rooms' || route === 'room' ? 'location' : undefined}>Gallery</a>
+    <nav aria-label="Exhibition navigation / 展覽導覽">
+      <a href="#challenge" aria-current={route === 'challenge' ? 'location' : undefined}><Bilingual en="Challenge" zh="挑戰"/></a>
+      <a href="#rooms" aria-current={route === 'rooms' || route === 'room' ? 'location' : undefined}><Bilingual en="Gallery" zh="展廳"/></a>
     </nav>
   </header>;
 }
@@ -78,12 +80,16 @@ function Challenge({ index, selections, select }) {
   }, [choice]);
 
   const answer = round.answers.map((file) => `Print ${labels[round.prints.indexOf(file)]}`).join(' and ');
+  const answerZh = round.answers.map((file) => `圖像 ${labels[round.prints.indexOf(file)]}`).join('及');
+  const tied = round.answers.length > 1;
 
   return <section className={`challenge shell${introduce ? ' has-intro' : ''}`} aria-labelledby="page-title">
     <div className="challenge-intro">
-      <p className="eyebrow round-label">Round {index + 1} of {rounds.length}</p>
-      <h1 id="page-title" tabIndex={-1}>Which print feels like <em>{round.room.name.toLowerCase()}?</em></h1>
-      <p className="challenge-instruction">Choose the texture that best matches the feeling.</p>
+      <p className="eyebrow round-label"><Bilingual en={`Round ${index + 1} of ${rounds.length}`} zh={`第 ${index + 1} 回合，共 ${rounds.length} 回合`}/></p>
+      <h1 id="page-title" tabIndex={-1}><Bilingual
+        en={<>Which print feels like <em>{round.room.name.toLowerCase()}?</em></>}
+        zh={<>哪幅圖像最能讓你聯想到<em>{round.room.chinese}</em>？</>}/></h1>
+      <p className="challenge-instruction"><Bilingual en="Choose the texture that best matches the feeling." zh="選擇最貼近這種感受的圖像。"/></p>
     </div>
     <div className="challenge-grid">
       {round.prints.map((file, i) => {
@@ -93,35 +99,36 @@ function Challenge({ index, selections, select }) {
           className={`challenge-print${correct ? ' is-answer' : ''}${yours ? ' is-selected' : ''}`}
           style={{ '--print-order': i }}
           disabled={Boolean(choice)}
-          aria-label={`Choose print ${labels[i]}`}
+          aria-label={`Choose print ${labels[i]} / 選擇圖像 ${labels[i]}`}
           aria-describedby={`art-${i}`}
           onClick={() => { chosenHere.current = true; select(round.family, file); }}>
           <span className="challenge-mount"><Image file={file} eager id={`art-${i}`}/></span>
           <span className="challenge-caption">
-            <span>Print {labels[i]}</span>
-            {correct && <span className="answer-mark">Study answer</span>}
-            {yours && <span className="selection-mark">Your choice</span>}
+            <Bilingual en={`Print ${labels[i]}`} zh={`圖像 ${labels[i]}`}/>
+            {correct && <span className="answer-mark"><Bilingual en="Study answer" zh="研究答案"/></span>}
+            {yours && <span className="selection-mark"><Bilingual en="Your choice" zh="你的選擇"/></span>}
           </span>
         </button>;
       })}
     </div>
     {choice && <div className="challenge-reveal">
       <div>
-        <h2 ref={result} tabIndex={-1}>{answer} {round.answers.length === 1 ? 'is the study answer.' : 'tied in the study.'}</h2>
-        <p>{answer} {round.answers.length === 1 ? 'was' : 'were'} most often associated with {round.room.name.toLowerCase()} in this round.</p>
+        <h2 ref={result} tabIndex={-1}><Bilingual en={`${answer} ${tied ? 'tied in the study.' : 'is the study answer.'}`}
+          zh={tied ? `${answerZh}並列為研究答案。` : `研究答案是${answerZh}。`}/></h2>
+        <p><Bilingual en={`${answer} ${tied ? 'were' : 'was'} most often associated with ${round.room.name.toLowerCase()} in this round.`}
+          zh={`${answerZh}是本回合最常讓參與者聯想到${round.room.chinese}的圖像。`}/></p>
       </div>
       <div className="reveal-actions">
-        {index + 1 < rounds.length && <a className="button button-outline" href={roundLink(index + 1)}>Next round</a>}
-        {index + 1 === rounds.length && <button className="button button-outline" onClick={() => select()}>Play again</button>}
-        <a className="button button-light" href="#rooms">Enter the gallery <span aria-hidden="true" className="arrow-right"/></a>
+        {index + 1 < rounds.length && <a className="button button-outline" href={roundLink(index + 1)}><Bilingual en="Next round" zh="下個回合"/></a>}
+        {index + 1 === rounds.length && <button className="button button-outline" onClick={() => select()}><Bilingual en="Play again" zh="再玩一次"/></button>}
+        <a className="button button-light" href="#rooms"><Bilingual en="Enter the gallery" zh="進入展廳"/> <span aria-hidden="true" className="arrow-right"/></a>
       </div>
     </div>}
-    <footer className="challenge-footer">{subtitle}</footer>
   </section>;
 }
 
 function FamilyName({ room }) {
-  return <>{room.name} <span className="chinese" lang="zh-Hant">{room.chinese}</span></>;
+  return <Bilingual en={room.name} zh={room.chinese}/>;
 }
 
 function useWebGL() {
@@ -169,10 +176,10 @@ function RoomDialog({ room, onClose }) {
       <div className="dialog-art"><Image file={room.cover} eager/></div>
       <div className="dialog-copy">
         <p className="eyebrow"><FamilyName room={room}/></p>
-        <h2 id="dialog-title">View the {room.name.toLowerCase()} prints?</h2>
+        <h2 id="dialog-title"><Bilingual en={`View the ${room.name.toLowerCase()} prints?`} zh={`想看看「${room.chinese}」的圖像嗎？`}/></h2>
         <div className="dialog-actions">
-          <button className="button button-outline" onClick={onClose} autoFocus>Keep looking</button>
-          <a className="button button-light" href={roomLink(room)}>Enter {room.name}</a>
+          <button className="button button-outline" onClick={onClose} autoFocus><Bilingual en="Keep looking" zh="繼續參觀"/></button>
+          <a className="button button-light" href={roomLink(room)}><Bilingual en={`Enter ${room.name}`} zh={`進入「${room.chinese}」展區`}/></a>
         </div>
       </div>
     </div>
@@ -277,22 +284,24 @@ function Gallery() {
     {is3D && <div className="hotspots" aria-hidden="true">
       {bays.map(({ room }, i) => <button key={room.id} tabIndex={-1} className="hotspot"
         ref={(element) => { markers.current[i] = element; }} hidden onClick={() => choose(room)}>
-        <span aria-hidden="true">+</span>{room.name}
+        <span className="hotspot-icon" aria-hidden="true">+</span><FamilyName room={room}/>
       </button>)}
     </div>}
     <div className="hall-sign">
-      <h1 id="page-title" tabIndex={-1}>The galleries</h1>
-      <p>{is3D ? 'Drag to look around. Select a print to enter.' : 'Explore the emotion families from the floor plan.'}</p>
+      <h1 id="page-title" tabIndex={-1}><Bilingual en="The galleries" zh="情緒展廳"/></h1>
+      <p>{is3D
+        ? <Bilingual en="Drag to look around. Select a print to enter." zh="拖曳轉動視角，選擇圖像進入展區。"/>
+        : <Bilingual en="Choose an emotion family on the floor plan." zh="在平面圖上選擇情緒家族。"/>}</p>
     </div>
     <div className="hall-controls">
-      <button className="control-square" aria-label="Previous family" onClick={() => move(-1)}><span className="arrow-left" aria-hidden="true"/></button>
-      <button className="control-family" ref={showRoom} aria-label={current ? `View ${current.name} prints` : undefined}
+      <button className="control-square" aria-label="Previous family / 上一個情緒家族" onClick={() => move(-1)}><span className="arrow-left" aria-hidden="true"/></button>
+      <button className="control-family" ref={showRoom} aria-label={current ? `View ${current.name} prints / 查看「${current.chinese}」圖像` : undefined}
         onClick={() => current ? choose(current) : move(1)}>
-        {current ? <FamilyName room={current}/> : 'Look around'}
+        {current ? <FamilyName room={current}/> : <Bilingual en="Look around" zh="四處看看"/>}
       </button>
-      <button className="control-square" aria-label="Next family" onClick={() => move(1)}><span className="arrow-right" aria-hidden="true"/></button>
-      <button className="control-plan" ref={planButton} aria-expanded={plan} aria-controls="floor-plan" onClick={() => setPlan(!plan)}>Floor plan</button>
-      {index >= 0 && is3D && <button className="control-reset" onClick={() => lookAt(-1)}>Entrance</button>}
+      <button className="control-square" aria-label="Next family / 下一個情緒家族" onClick={() => move(1)}><span className="arrow-right" aria-hidden="true"/></button>
+      <button className="control-plan" ref={planButton} aria-expanded={plan} aria-controls="floor-plan" onClick={() => setPlan(!plan)}><Bilingual en="Floor plan" zh="平面圖"/></button>
+      {index >= 0 && is3D && <button className="control-reset" onClick={() => lookAt(-1)}><Bilingual en="Entrance" zh="入口"/></button>}
     </div>
     {plan && <aside className="floor-plan" id="floor-plan" aria-labelledby="floor-plan-title" onKeyDown={(event) => {
       if (event.key !== 'Escape') return;
@@ -300,18 +309,18 @@ function Gallery() {
       planButton.current.focus();
     }}>
       <div className="plan-heading">
-        <h2 id="floor-plan-title">Floor plan</h2>
-        <button className="plan-close" onClick={() => { setPlan(false); planButton.current.focus(); }} aria-label="Close floor plan">×</button>
+        <h2 id="floor-plan-title"><Bilingual en="Floor plan" zh="平面圖"/></h2>
+        <button className="plan-close" onClick={() => { setPlan(false); planButton.current.focus(); }} aria-label="Close floor plan / 關閉平面圖">×</button>
       </div>
       <div className="plan-map">
         {bays.map(({ room }, i) => <button key={room.id} data-bay={i} className={current === room ? 'current' : ''}
           onClick={() => { setPlan(false); choose(room); }}>
           <FamilyName room={room}/>
         </button>)}
-        <span className="plan-entrance">Entrance</span>
+        <span className="plan-entrance"><Bilingual en="Entrance" zh="入口"/></span>
       </div>
     </aside>}
-    {enabled === false && !plan && <div className="fallback-rooms" aria-label="Emotion families">
+    {enabled === false && !plan && <div className="fallback-rooms" aria-label="Emotion families / 情緒家族">
       {rooms.map((room) => <button key={room.id} onClick={() => choose(room)}><FamilyName room={room}/></button>)}
     </div>}
     <RoomDialog room={prompt} onClose={closePrompt}/>
@@ -332,25 +341,26 @@ function Collection({ room, file }) {
   }, [focusIndex]);
 
   return <section className="collection shell" aria-labelledby="page-title">
-    <a href="#rooms" className="back"><span className="arrow-left" aria-hidden="true"/> Back to the gallery</a>
+    <a href="#rooms" className="back"><span className="arrow-left" aria-hidden="true"/> <Bilingual en="Back to the gallery" zh="返回展廳"/></a>
     <div className="collection-heading">
       <h1 id="page-title" tabIndex={-1}><FamilyName room={room}/></h1>
-      <p>{room.wallText}</p>
+      <p><Bilingual en={room.wallText} zh={room.wallTextZh}/></p>
     </div>
     {file && <div className="selected-print">
       <div className="collection-mount"><Image file={file} eager/></div>
       <div className="print-plaque">
-        <a href={roomLink(room)} className="back"><span className="arrow-left" aria-hidden="true"/> All {room.name.toLowerCase()} prints</a>
+        <a href={roomLink(room)} className="back"><span className="arrow-left" aria-hidden="true"/>
+          <Bilingual en={`All ${room.name.toLowerCase()} prints`} zh={`查看所有「${room.chinese}」圖像`}/></a>
         <h2>{printLabel(file)}</h2>
         {others.length > 0 && <>
-          <p>Also on view in</p>
+          <p><Bilingual en="Also on view in" zh="亦在以下展區展出"/></p>
           <ul>{others.map((other) => <li key={other.id}><a href={roomLink(other, file)}><FamilyName room={other}/></a></li>)}</ul>
         </>}
       </div>
     </div>}
     <div className="print-grid">
       {prints.slice(0, limit).map((print, i) => <figure key={print}>
-        <a ref={i === focusIndex ? nextRef : null} href={roomLink(room, print)} aria-label={`View print ${printLabel(print)}`}>
+        <a ref={i === focusIndex ? nextRef : null} href={roomLink(room, print)} aria-label={`View print ${printLabel(print)} / 查看圖像 ${printLabel(print)}`}>
           <span className="collection-mount"><Image file={print} eager={i < 2 && !file}/></span>
           <figcaption>{printLabel(print)}</figcaption>
         </a>
@@ -359,7 +369,7 @@ function Collection({ room, file }) {
     {prints.length > limit && <button className="button collection-more" onClick={() => {
       setFocusIndex(limit);
       setLimit(limit + pageSize);
-    }}>Show more prints</button>}
+    }}><Bilingual en="Show more prints" zh="顯示更多圖像"/></button>}
   </section>;
 }
 
@@ -373,7 +383,7 @@ function App() {
   const challenge = ['challenge', 'entrance'].includes(route) && rounds[index];
 
   useEffect(() => {
-    document.title = route === 'room' && room ? `${room.name} | ${title}` : `${title}: ${subtitle}`;
+    document.title = route === 'room' && room ? `${room.name} · ${room.chinese}` : 'Texture exhibition · 紋理展覽';
     if (first.current) { first.current = false; return; }
     window.scrollTo(0, 0);
     main.current?.querySelector('h1')?.focus({ preventScroll: true });
@@ -392,13 +402,16 @@ function App() {
   else if (route === 'room' && room && !extra && (!file || room.prints.includes(file))) {
     content = <Collection key={room.slug + file} {...{ room, file }}/>;
   } else content = <section className="not-found shell">
-    <h1 tabIndex={-1}>This gallery has moved</h1><a href="#rooms">Enter the gallery</a>
+    <h1 tabIndex={-1}><Bilingual en="This gallery has moved" zh="此展區已搬遷"/></h1>
+    <a href="#rooms"><Bilingual en="Enter the gallery" zh="進入展廳"/></a>
   </section>;
 
   return <div className={`exhibit-app ${route === 'rooms' ? 'at-hall' : ''} ${route === 'room' ? 'at-collection' : ''} ${challenge ? 'at-challenge' : ''}`}>
-    <a className="skip" href="#main" onClick={(event) => { event.preventDefault(); main.current.focus(); }}>Skip to the exhibition</a>
-    <Header route={route}/>
+    <a className="skip" href="#main" onClick={(event) => { event.preventDefault(); main.current.focus(); }}>
+      <Bilingual en="Skip to the exhibition" zh="跳至展覽內容"/></a>
+    <Header route={challenge ? 'challenge' : route}/>
     <main id="main" tabIndex={-1} ref={main}>{content}</main>
+    <footer className="study-footer" lang="en">{studyTitle}</footer>
   </div>;
 }
 
