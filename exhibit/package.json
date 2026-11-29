@@ -1,0 +1,18 @@
+{
+  "name": "thesis-exhibition",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.5.0",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "three": "0.184.0"
+  },
+  "devDependencies": {
+    "vite": "8.1.0"
+  }
+}

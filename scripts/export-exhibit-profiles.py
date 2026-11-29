@@ -1,21 +1,29 @@
 #!/usr/bin/env python3
-"""Export public image-level counts from the reviewed thesis workbook."""
+"""Build the public gallery catalog from the reviewed thesis workbook."""
 
 import argparse
 import json
 import re
+from fractions import Fraction
 from pathlib import Path
 
 from openpyxl import load_workbook
+from PIL import Image
 
 
 FAMILIES = ("HAP", "ANG", "SAD", "FEA", "DIS", "ANX", "SUR", "CON", "AMU", "SER")
 ROOT = Path(__file__).resolve().parents[1]
 STIMULI = ROOT / "docs" / "stimuli"
-OUTPUT = ROOT / "docs" / "exhibit" / "image-profiles.json"
+OUTPUT = ROOT / "exhibit" / "src" / "collection.json"
+FRAMES = ROOT / "exhibit" / "public" / "frames"
+ROUNDS = (
+    ("ANX", ("W15_D20_G16_R02.png", "W55_D00_G32_R03.png", "W35_D00_G08_R09.png")),
+    ("ANG", ("W35_D20_G16_R09.png", "W35_D40_G32_R08.png", "W35_D40_G08_R06.png")),
+    ("SER", ("W55_D40_G16_R05.png", "W15_D20_G16_R06.png", "W35_D20_G32_R03.png")),
+)
 
 
-def export_profiles(source: Path) -> list[dict]:
+def load_profiles(source: Path) -> dict:
     expected = {path.name for path in STIMULI.glob("W*_D*_G*_R*.png")}
     workbook = load_workbook(source, read_only=True, data_only=True)
     images = {}
@@ -55,18 +63,43 @@ def export_profiles(source: Path) -> list[dict]:
             f"Workbook does not match the stimulus collection "
             f"({len(expected - images.keys())} missing, {len(images.keys() - expected)} extra)"
         )
-    return [images[file] for file in sorted(images)]
+    return images
+
+
+def make_collection(images: dict) -> dict:
+    def mention_rate(file, family):
+        row = images[file]
+        return Fraction(row["mentions"][family], row["eligible"] or 1)
+
+    rooms = {}
+    for family in FAMILIES:
+        files = sorted(file for file, row in images.items() if row["mentions"][family])
+        cover = max(files, key=lambda file: (mention_rate(file, family), images[file]["eligible"]))
+        rooms[family] = {"cover": cover, "prints": [cover, *(file for file in files if file != cover)]}
+
+    rounds = []
+    for family, files in ROUNDS:
+        if any(not images[file]["eligible"] for file in files):
+            raise ValueError(f"The {family} challenge requires eligible responses for all three prints")
+        best = max(mention_rate(file, family) for file in files)
+        answers = [file for file in files if mention_rate(file, family) == best]
+        rounds.append({"family": family, "prints": files, "answers": answers})
+
+    return {"rooms": rooms, "rounds": rounds}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workbook", type=Path)
     args = parser.parse_args()
-    images = export_profiles(args.workbook)
-    rows = [json.dumps(image, ensure_ascii=False) for image in images]
-    data = '{\n  "version": 1,\n  "images": [\n    ' + ',\n    '.join(rows) + '\n  ]\n}\n'
-    OUTPUT.write_text(data, encoding="utf-8")
-    print(f"Exported aggregate counts for {len(images)} images to {OUTPUT.relative_to(ROOT)}")
+    collection = make_collection(load_profiles(args.workbook))
+    OUTPUT.write_text(json.dumps(collection, indent=2) + "\n", encoding="utf-8")
+    FRAMES.mkdir(exist_ok=True)
+    for file in {room["cover"] for room in collection["rooms"].values()}:
+        with Image.open(STIMULI / file) as image:
+            thumbnail = image.resize((512, 512), Image.Resampling.LANCZOS)
+            thumbnail.save(FRAMES / Path(file).with_suffix(".webp"), quality=89, method=6)
+    print(f"Exported gallery membership and challenge answers to {OUTPUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
