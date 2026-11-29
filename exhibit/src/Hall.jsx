@@ -150,7 +150,7 @@ function Bay({ bay, choose, drag, focused, reduced }) {
     <Solid size={[2.71, 2.71, .095]} at={[0, 2.42, .006]} color="#676767" roughness={.58} cast/>
     <Solid size={[2.58, 2.58, .16]} at={[0, 2.42, .045]} color="#1d1d1d" roughness={.52} cast/>
     <Solid size={[2.45, 2.45, .025]} at={[0, 2.42, .128]} color="#dedede"/>
-    <Suspense fallback={null}><Artwork file={room.cover}/></Suspense>
+    {room.cover && <Suspense fallback={null}><Artwork file={room.cover}/></Suspense>}
     <mesh position={[0, .83, .03]}>
       <planeGeometry args={[1.32, 1.32]}/>
       <meshBasicMaterial map={plaqueMap} transparent toneMapped={false}/>
