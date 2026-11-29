@@ -6,9 +6,11 @@
 
 ## 論文展覽
 
-[When Textures Share a Feeling](https://christine485.github.io/psyc-thesis/exhibit/) 是獨立的靜態網上展覽，位於 `docs/exhibit/`。它使用原始刺激圖片及 `Thesis_Image_Profiles_Final.xlsx` 的 `Image_AllComplete` 圖片級統計。公開統計檔案只包含圖片檔名、合資格中文回應分母和各情緒組別的提及人數。
+[When Textures Share a Feeling](https://christine485.github.io/psyc-thesis/exhibit/) 由圖片挑戰開始，再進入可轉動視角的 3D 展廳。每個情緒家族有獨立的圖片頁。公開展覽只使用圖片、情緒家族的圖片清單及每輪挑戰答案。
 
-本機預覽可在 repository 根目錄執行 `python3 -m http.server --directory docs 4173`，然後開啟 `http://localhost:4173/exhibit/`。如需以已覆核的試算表重新匯出統計，使用已安裝 openpyxl 的 Python 環境執行 `python3 scripts/export-exhibit-profiles.py /path/to/workbook.xlsx`。
+展覽原始碼在 `exhibit/`，使用 Vite、React 及 React Three Fiber。執行 `npm ci --prefix exhibit` 和 `npm run build --prefix exhibit` 會重建 GitHub Pages 的 `docs/exhibit/`。本機預覽可執行 `python3 -m http.server --directory docs 4173`，然後開啟 `http://localhost:4173/exhibit/`。
+
+更新展品時，可使用已安裝 openpyxl 和 Pillow 的 Python 環境執行 `python3 scripts/export-exhibit-profiles.py /path/to/workbook.xlsx`。程式由已覆核的 `Image_AllComplete` 工作表產生圖片清單、挑戰答案及 3D 畫框用的縮圖。
 
 ## 狀態
 香港無 VPN 遷移準備：新增 `standalone/` 獨立 Cloudflare Workers 後端，以兩個分開的 D1 資料庫儲存研究答案及抽獎聯絡資料，並提供資料備份／匯入準備工具及 GitHub Pages 同來源 PNG 圖片。**新後端尚未部署、舊資料尚未搬移、香港網絡尚未驗收，API 設定仍保留舊服務。** 註冊 Cloudflare、部署、凍結寫入、資料核對及切換步驟見 [香港遷移指引](MIGRATION_HK.md)。
