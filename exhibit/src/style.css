@@ -24,7 +24,8 @@ h1, h2, p, figure { margin: 0; }
 h1, h2 { font-family: var(--serif); font-weight: 400; line-height: .98; letter-spacing: -.055em; }
 img { display: block; width: 100%; height: auto; }
 
-.exhibit-app { min-height: 100vh; }
+.exhibit-app { display: flex; flex-direction: column; min-height: 100vh; }
+.exhibit-app > main { flex: 1; }
 .shell { width: min(100% - 2 * clamp(1.1rem, 5vw, 5rem), 75rem); margin-inline: auto; }
 .skip { position: fixed; top: .7rem; left: .75rem; z-index: 10; padding: .7rem 1rem; transform: translateY(-160%); background: var(--paper); color: var(--ink); }
 .skip:focus { transform: none; }
@@ -33,19 +34,16 @@ img { display: block; width: 100%; height: auto; }
   padding: .75rem max(clamp(1.1rem, 5vw, 5rem), calc((100% - 75rem) / 2));
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .45rem 1.2rem;
+  justify-content: center;
   border-bottom: 1px solid var(--line);
 }
-.wordmark { font: clamp(1rem, 2vw, 1.32rem)/1.15 var(--serif); text-decoration: none; }
-.masthead nav { display: flex; gap: clamp(.8rem, 2.5vw, 2.2rem); }
+.masthead nav { display: flex; gap: clamp(2rem, 5vw, 4.5rem); }
 .masthead nav a { font-size: .875rem; color: var(--grey); text-decoration: none; }
 .masthead nav a:hover, .masthead nav a[aria-current] { color: var(--text); text-decoration: underline; }
+.translation { font-family: var(--sans); font-size: .88em; font-weight: 400; letter-spacing: 0; }
 
 .at-challenge main {
   overflow: hidden;
-  min-height: calc(100vh - 4.4rem);
   background:
     linear-gradient(90deg, #15151588, #111 19%, #111 81%, #15151588),
     url('/materials/filigree.webp') 50% 0 / 17rem auto;
@@ -55,7 +53,6 @@ img { display: block; width: 100%; height: auto; }
   isolation: isolate;
   position: relative;
   width: min(100% - 2 * clamp(1.1rem, 5vw, 5rem), 68rem);
-  min-height: calc(100vh - 4.4rem);
   padding-block: clamp(2rem, 3.5vw, 3.65rem) 1.5rem;
 }
 .challenge::before {
@@ -73,7 +70,7 @@ img { display: block; width: 100%; height: auto; }
 .challenge-intro { text-align: center; margin-bottom: clamp(1.45rem, 3.2vw, 2.6rem); }
 .eyebrow { font-size: .82rem; letter-spacing: .13em; text-transform: uppercase; color: var(--grey); }
 .round-label { display: flex; justify-content: center; align-items: center; gap: .8rem; color: #d1d1d1; }
-.round-label::before, .round-label::after { content: ''; width: 2rem; height: 1px; background: #929292; }
+.round-label::before, .round-label::after { content: ''; width: clamp(.65rem, 2.5vw, 2rem); height: 1px; background: #929292; }
 .challenge h1 {
   position: relative;
   max-width: 14ch;
@@ -84,14 +81,16 @@ img { display: block; width: 100%; height: auto; }
   text-shadow: 0 3px 16px #000, 0 1px 7px #000;
 }
 .challenge h1 em { font-weight: inherit; }
+.challenge h1 .translation { display: block; margin-top: .5em; font-size: .42em; line-height: 1.28; }
+.challenge h1 .translation em { font-style: normal; }
 .challenge-instruction { margin: 1rem auto 0; color: #ddd; font-size: .95rem; text-shadow: 0 2px 8px #000; }
-.has-intro h1 { animation: question-rise 1.26s cubic-bezier(.22,.7,.22,1) both; }
-.has-intro :is(.round-label, .challenge-instruction, .challenge-footer) { animation: uncover .46s 1.18s ease-out both; }
-.has-intro .challenge-print { animation: print-rise .62s calc(.99s + var(--print-order) * .11s) cubic-bezier(.2,.7,.22,1) both; }
+.has-intro h1 { animation: question-rise 4.8s cubic-bezier(.33,.08,.2,1) both; }
+.has-intro :is(.round-label, .challenge-instruction) { animation: uncover .72s 4.53s ease-out both; }
+.has-intro .challenge-print { animation: print-rise 1.05s calc(4.48s + var(--print-order) * .18s) cubic-bezier(.2,.7,.22,1) both; }
 
 @keyframes question-rise {
   0% { opacity: 0; transform: translateY(var(--question-drop)) scale(.94); }
-  28%, 53% { opacity: 1; transform: translateY(var(--question-drop)) scale(1); }
+  9%, 76% { opacity: 1; transform: translateY(var(--question-drop)) scale(1); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes print-rise {
@@ -130,6 +129,8 @@ img { display: block; width: 100%; height: auto; }
 }
 .challenge-reveal h2 { font-size: clamp(1.5rem, 3vw, 2.35rem); letter-spacing: -.04em; }
 .challenge-reveal p { margin-top: .45rem; color: var(--grey); }
+.challenge-reveal :is(h2, p) .translation { display: block; margin-top: .37em; }
+.challenge-reveal h2 .translation { font-size: .63em; }
 .reveal-actions, .dialog-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
 .button {
   display: inline-flex;
@@ -148,11 +149,12 @@ img { display: block; width: 100%; height: auto; }
 .button-light:hover { background: #cfcfcf; border-color: #cfcfcf; }
 .button-light:focus-visible { outline-color: #eee; }
 .button-outline:hover { background: #343434; }
-.challenge-footer { margin-top: 2rem; padding-block: .9rem; color: #bcbcbc; font-size: .84rem; text-align: center; border-top: 1px solid var(--line); }
+.study-footer { padding: .65rem clamp(1rem, 5vw, 4rem); color: #bcbcbc; background: #171717; font-size: .8rem; text-align: center; border-top: 1px solid var(--line); }
 .arrow-right, .arrow-left { display: inline-block; width: .48em; height: .48em; border-right: 1px solid currentColor; border-top: 1px solid currentColor; transform: rotate(45deg); }
 .arrow-left { transform: rotate(-135deg); }
 
-.at-hall { position: relative; }
+.at-hall { position: relative; height: 100vh; height: 100dvh; min-height: 100dvh; }
+.at-hall main { display: flex; min-height: 0; }
 .at-hall .masthead {
   position: absolute;
   z-index: 4;
@@ -164,7 +166,7 @@ img { display: block; width: 100%; height: auto; }
   min-height: 3.5rem;
   padding-block: .55rem;
 }
-.hall-stage { position: relative; height: 100vh; height: 100dvh; min-height: 28rem; overflow: hidden; background: #333; isolation: isolate; }
+.hall-stage { position: relative; flex: 1; min-width: 0; overflow: hidden; background: #333; isolation: isolate; }
 .hall-placeholder, .hall-canvas, .hotspots { position: absolute; inset: 0; }
 .hall-placeholder {
   background: #555 url('/room-preview.webp') center center / cover no-repeat;
@@ -191,9 +193,10 @@ img { display: block; width: 100%; height: auto; }
   font-size: .8rem;
   pointer-events: auto;
 }
-.hotspot span { display: grid; place-items: center; width: 1.05rem; height: 1.05rem; border: 1px solid #ffffff68; border-radius: 50%; line-height: 1; }
+.hotspot[hidden] { display: inline-flex !important; visibility: hidden; pointer-events: none; }
+.hotspot-icon { display: grid; place-items: center; width: 1.05rem; height: 1.05rem; border: 1px solid #ffffff68; border-radius: 50%; line-height: 1; }
 .hotspot:hover { background: #eee; border-color: #eee; color: #111; }
-.hotspot:hover span { border-color: #1118; }
+.hotspot:hover .hotspot-icon { border-color: #1118; }
 
 .hall-sign {
   position: absolute;
@@ -203,13 +206,15 @@ img { display: block; width: 100%; height: auto; }
   max-width: calc(100% - 2rem);
   padding: .75rem 1rem .85rem;
   color: #eee;
-  background: linear-gradient(90deg, #151515, #151515ce), url('/materials/filigree.webp') right 20% / 12rem auto;
+  background: linear-gradient(90deg, #151515, #151515b5), url('/materials/wall-strata.webp') right 54% / 40rem auto;
   border: 1px solid #767676;
   box-shadow: inset 0 0 0 3px #171717, 0 5px 16px #0004;
   pointer-events: none;
 }
 .hall-sign h1 { font-size: clamp(1.7rem, 3vw, 2.75rem); }
+.hall-sign h1 .translation { font-size: .58em; }
 .hall-sign p { margin-top: .35rem; color: #d3d3d3; font-size: .86rem; }
+.hall-sign p .translation { display: block; }
 
 .hall-controls {
   display: flex;
@@ -230,14 +235,14 @@ img { display: block; width: 100%; height: auto; }
 .hall-controls button:focus-visible { outline-offset: -4px; }
 .hall-controls .control-square { min-width: 2.65rem; }
 .control-plan, .control-reset { color: #dadada; }
-.chinese { font-family: var(--sans); font-size: .69em; font-weight: 400; letter-spacing: 0; white-space: nowrap; }
-.control-family .chinese, .dialog-copy .chinese { margin-left: .2rem; font-size: .85em; color: #ccc; }
+.hall-controls .translation { display: block; }
+.dialog-copy h2 .translation { display: block; margin-top: .55em; font-size: .61em; line-height: 1.35; }
 
 .floor-plan {
   position: absolute;
   z-index: 3;
   right: clamp(.75rem, 3vw, 2.7rem);
-  bottom: calc(4.8rem + env(safe-area-inset-bottom));
+  bottom: calc(5.35rem + env(safe-area-inset-bottom));
   width: min(20rem, calc(100% - 1.5rem));
   padding: .85rem;
   color: #f0f0f0;
@@ -268,7 +273,7 @@ img { display: block; width: 100%; height: auto; }
 .fallback-rooms {
   position: absolute;
   z-index: 2;
-  bottom: 5rem;
+  bottom: 5.4rem;
   left: 50%;
   transform: translateX(-50%);
   display: grid;
@@ -309,12 +314,12 @@ img { display: block; width: 100%; height: auto; }
   border: 1px solid #6c6c6c;
   box-shadow: inset 0 0 0 4px #242424, inset 0 0 0 5px #505050;
   background:
-    linear-gradient(90deg, #191919 20%, #1919196b 80%),
-    url('/materials/rosette.webp') right -3rem center / clamp(16rem, 47vw, 37rem) auto no-repeat,
+    linear-gradient(90deg, #161616 3%, #171717e8 26%, #1c1c1c1f 85%),
+    url('/materials/wall-strata.webp') right center / cover no-repeat,
     #292929 url('/materials/grain.webp');
 }
 .collection-heading h1 { font-size: clamp(2.6rem, 7vw, 6.2rem); }
-.collection-heading .chinese { color: #d5d5d5; margin-left: .1em; font-size: .53em; }
+.collection-heading h1 .translation { color: #e1e1e1; margin-left: .1em; font-size: .53em; white-space: nowrap; }
 .collection-heading p { margin-top: .75rem; color: #ddd; }
 .print-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(1rem, 7vw, 6.5rem); }
 .print-grid a { display: block; text-decoration: none; }
@@ -334,8 +339,10 @@ img { display: block; width: 100%; height: auto; }
 
 @media (max-width: 43rem) {
   .challenge-instruction { max-width: 22rem; }
+  .challenge-instruction .translation { display: block; }
   .challenge::before { background-position: 50% -2.5rem, 50% 0, 0 0; }
   .challenge-caption { align-items: flex-start; flex-direction: column; font-size: .83rem; }
+  .challenge-caption .translation { display: block; }
   .hall-sign { top: 4.9rem; }
   .hall-sign p { font-size: .81rem; }
   .plan-map button { min-height: 2.55rem; }
@@ -349,16 +356,17 @@ img { display: block; width: 100%; height: auto; }
   .dialog-copy { padding: .85rem; }
   .dialog-actions { gap: .45rem; }
   .dialog-actions .button { font-size: .79rem; }
+  .dialog-actions .translation { display: block; }
   .challenge h1 { font-size: clamp(2.4rem, 11vw, 3.6rem); }
 }
 
 @media (max-height: 30rem) and (orientation: landscape) {
-  .hall-stage { min-height: 18rem; }
+  .at-hall { min-height: 22rem; }
   .hall-sign { top: 4.2rem; }
-  .floor-plan { bottom: 3.9rem; }
+  .floor-plan { bottom: 4.8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-  .has-intro :is(h1, .round-label, .challenge-instruction, .challenge-footer, .challenge-print) { animation: none; }
+  .has-intro :is(h1, .round-label, .challenge-instruction, .challenge-print) { animation: none; }
 }
