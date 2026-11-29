@@ -131,6 +131,10 @@ function FamilyName({ room }) {
   return <Bilingual en={room.name} zh={room.chinese}/>;
 }
 
+function EmptyRoom() {
+  return <Bilingual en="No prints in this family" zh="此展區暫無展品"/>;
+}
+
 function useWebGL() {
   const [enabled, setEnabled] = useState(null);
   useEffect(() => {
@@ -173,10 +177,12 @@ function RoomDialog({ room, onClose }) {
     onCancel={(event) => { event.preventDefault(); onClose(); }}
     onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="dialog-content">
-      <div className="dialog-art"><Image file={room.cover} eager/></div>
+      <div className="dialog-art">{room.cover && <Image file={room.cover} eager/>}</div>
       <div className="dialog-copy">
         <p className="eyebrow"><FamilyName room={room}/></p>
-        <h2 id="dialog-title"><Bilingual en={`View the ${room.name.toLowerCase()} prints?`} zh={`想看看「${room.chinese}」的圖像嗎？`}/></h2>
+        <h2 id="dialog-title">{room.cover
+          ? <Bilingual en={`View the ${room.name.toLowerCase()} prints?`} zh={`想看看「${room.chinese}」的圖像嗎？`}/>
+          : <EmptyRoom/>}</h2>
         <div className="dialog-actions">
           <button className="button button-outline" onClick={onClose} autoFocus><Bilingual en="Keep looking" zh="繼續參觀"/></button>
           <a className="button button-light" href={roomLink(room)}><Bilingual en={`Enter ${room.name}`} zh={`進入「${room.chinese}」展區`}/></a>
@@ -346,6 +352,7 @@ function Collection({ room, file }) {
       <h1 id="page-title" tabIndex={-1}><FamilyName room={room}/></h1>
       <p><Bilingual en={room.wallText} zh={room.wallTextZh}/></p>
     </div>
+    {room.prints.length === 0 && <p><EmptyRoom/></p>}
     {file && <div className="selected-print">
       <div className="collection-mount"><Image file={file} eager/></div>
       <div className="print-plaque">

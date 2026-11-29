@@ -71,11 +71,20 @@ def make_collection(images: dict) -> dict:
         row = images[file]
         return Fraction(row["mentions"][family], row["eligible"] or 1)
 
+    assignments = {family: [] for family in FAMILIES}
+    for file, row in sorted(images.items()):
+        mentions = row["mentions"]
+        best = max(mentions.values())
+        leaders = [family for family, count in mentions.items() if count == best]
+        if best > 0 and len(leaders) == 1:
+            assignments[leaders[0]].append(file)
+
     rooms = {}
     for family in FAMILIES:
-        files = sorted(file for file, row in images.items() if row["mentions"][family])
-        cover = max(files, key=lambda file: (mention_rate(file, family), images[file]["eligible"]))
-        rooms[family] = {"cover": cover, "prints": [cover, *(file for file in files if file != cover)]}
+        files = assignments[family]
+        cover = max(files, key=lambda file: (mention_rate(file, family), images[file]["eligible"]), default=None)
+        prints = [cover, *(file for file in files if file != cover)] if cover else []
+        rooms[family] = {"cover": cover, "prints": prints}
 
     rounds = []
     for family, files in ROUNDS:
@@ -95,7 +104,7 @@ def main():
     collection = make_collection(load_profiles(args.workbook))
     OUTPUT.write_text(json.dumps(collection, indent=2) + "\n", encoding="utf-8")
     FRAMES.mkdir(exist_ok=True)
-    for file in {room["cover"] for room in collection["rooms"].values()}:
+    for file in {room["cover"] for room in collection["rooms"].values()} - {None}:
         with Image.open(STIMULI / file) as image:
             thumbnail = image.resize((512, 512), Image.Resampling.LANCZOS)
             thumbnail.save(FRAMES / Path(file).with_suffix(".webp"), quality=89, method=6)
