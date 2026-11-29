@@ -6,24 +6,7 @@ import './style.css';
 
 const Hall = lazy(() => import('./Hall.jsx'));
 const studyTitle = 'When Textures Share a Feeling: An Exploratory Study of Visual Similarity and Emotion Words in Abstract Images';
-const sessionKey = 'texture-exhibition-choices-v2';
 const labels = ['A', 'B', 'C'];
-
-function getSelections() {
-  try {
-    return JSON.parse(sessionStorage.getItem(sessionKey)) || {};
-  } catch {
-    return {};
-  }
-}
-
-function saveSelections(selections) {
-  try {
-    sessionStorage.setItem(sessionKey, JSON.stringify(selections));
-  } catch {
-    // The exhibition also works when session storage is unavailable.
-  }
-}
 
 function useRoute() {
   const [hash, setHash] = useState(location.hash.slice(1));
@@ -32,7 +15,11 @@ function useRoute() {
     addEventListener('hashchange', update);
     return () => removeEventListener('hashchange', update);
   }, []);
-  return (hash || 'challenge').split('/');
+  const replaceRoute = useCallback((target) => {
+    history.replaceState(history.state, '', target);
+    setHash(target.slice(1));
+  }, []);
+  return [(hash || 'challenge').split('/'), replaceRoute];
 }
 
 function useReducedMotion() {
@@ -59,11 +46,13 @@ function Bilingual({ en, zh }) {
   return <span className="bilingual">{en}{' '}<span className="translation" lang="zh-Hant">{zh}</span></span>;
 }
 
-function Header({ route }) {
+function Header({ route, galleryOpen }) {
   return <header className="masthead">
     <nav aria-label="Exhibition navigation / 展覽導覽">
       <a href="#challenge" aria-current={route === 'challenge' ? 'location' : undefined}><Bilingual en="Challenge" zh="挑戰"/></a>
-      <a href="#rooms" aria-current={route === 'rooms' || route === 'room' ? 'location' : undefined}><Bilingual en="Gallery" zh="展廳"/></a>
+      {galleryOpen
+        ? <a href="#rooms" aria-current={route === 'rooms' || route === 'room' ? 'location' : undefined}><Bilingual en="Gallery" zh="展廳"/></a>
+        : <span className="locked-gallery" role="link" aria-disabled="true" title="Complete the challenge first / 請先完成挑戰"><Bilingual en="Gallery" zh="展廳"/></span>}
     </nav>
   </header>;
 }
@@ -121,7 +110,7 @@ function Challenge({ index, selections, select }) {
       <div className="reveal-actions">
         {index + 1 < rounds.length && <a className="button button-outline" href={roundLink(index + 1)}><Bilingual en="Next round" zh="下個回合"/></a>}
         {index + 1 === rounds.length && <button className="button button-outline" onClick={() => select()}><Bilingual en="Play again" zh="再玩一次"/></button>}
-        <a className="button button-light" href="#rooms"><Bilingual en="Enter the gallery" zh="進入展廳"/> <span aria-hidden="true" className="arrow-right"/></a>
+        {index + 1 === rounds.length && <a className="button button-light" href="#rooms"><Bilingual en="Enter the gallery" zh="進入展廳"/> <span aria-hidden="true" className="arrow-right"/></a>}
       </div>
     </div>}
   </section>;
@@ -129,6 +118,10 @@ function Challenge({ index, selections, select }) {
 
 function FamilyName({ room }) {
   return <Bilingual en={room.name} zh={room.chinese}/>;
+}
+
+function MentionNote({ room }) {
+  return room.mentionOnly && <small className="mention-note"><Bilingual en="At least one mention" zh="至少一人提及"/></small>;
 }
 
 function EmptyRoom() {
@@ -177,7 +170,10 @@ function RoomDialog({ room, onClose }) {
     onCancel={(event) => { event.preventDefault(); onClose(); }}
     onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="dialog-content">
-      <div className="dialog-art">{room.cover && <Image file={room.cover} eager/>}</div>
+      <figure className={`dialog-art${room.mentionOnly ? ' annotated' : ''}`}>{room.cover && <>
+        <Image file={room.cover} eager/>
+        {room.mentionOnly && <figcaption><MentionNote room={room}/></figcaption>}
+      </>}</figure>
       <div className="dialog-copy">
         <p className="eyebrow"><FamilyName room={room}/></p>
         <h2 id="dialog-title">{room.cover
@@ -354,7 +350,10 @@ function Collection({ room, file }) {
     </div>
     {room.prints.length === 0 && <p><EmptyRoom/></p>}
     {file && <div className="selected-print">
-      <div className="collection-mount"><Image file={file} eager/></div>
+      <figure>
+        <div className="collection-mount"><Image file={file} eager/></div>
+        {room.mentionOnly && <figcaption><MentionNote room={room}/></figcaption>}
+      </figure>
       <div className="print-plaque">
         <a href={roomLink(room)} className="back"><span className="arrow-left" aria-hidden="true"/>
           <Bilingual en={`All ${room.name.toLowerCase()} prints`} zh={`查看所有「${room.chinese}」圖像`}/></a>
@@ -369,7 +368,7 @@ function Collection({ room, file }) {
       {prints.slice(0, limit).map((print, i) => <figure key={print}>
         <a ref={i === focusIndex ? nextRef : null} href={roomLink(room, print)} aria-label={`View print ${printLabel(print)} / 查看圖像 ${printLabel(print)}`}>
           <span className="collection-mount"><Image file={print} eager={i < 2 && !file}/></span>
-          <figcaption>{printLabel(print)}</figcaption>
+          <figcaption>{printLabel(print)}<MentionNote room={room}/></figcaption>
         </a>
       </figure>)}
     </div>
@@ -381,13 +380,24 @@ function Collection({ room, file }) {
 }
 
 function App() {
-  const [route, part, file, extra] = useRoute();
-  const [selections, setSelections] = useState(getSelections);
+  const [requested, replaceRoute] = useRoute();
+  const [selections, setSelections] = useState({});
   const main = useRef(null);
   const first = useRef(true);
-  const index = part && /^\d+$/.test(part) ? Number(part) - 1 : 0;
+  const pending = rounds.findIndex(({ family, prints }) => !prints.includes(selections[family]));
+  const galleryOpen = pending === -1;
+  const [requestedRoute, requestedPart] = requested;
+  const requestedIndex = /^\d+$/.test(requestedPart) ? Number(requestedPart) - 1 : 0;
+  const requestedChallenge = ['challenge', 'entrance'].includes(requestedRoute) && rounds[requestedIndex];
+  const redirect = !galleryOpen && (!requestedChallenge || requestedIndex > pending) ? roundLink(pending) : null;
+  const [route, part, file, extra] = redirect ? ['challenge', String(pending + 1)] : requested;
+  const index = redirect ? pending : requestedIndex;
   const room = rooms.find(({ slug }) => slug === part);
   const challenge = ['challenge', 'entrance'].includes(route) && rounds[index];
+
+  useEffect(() => {
+    if (redirect) replaceRoute(redirect);
+  }, [redirect, replaceRoute]);
 
   useEffect(() => {
     document.title = route === 'room' && room ? `${room.name} · ${room.chinese}` : 'Texture exhibition · 紋理展覽';
@@ -399,7 +409,6 @@ function App() {
   const select = (family, print) => {
     const next = family ? { ...selections, [family]: print } : {};
     setSelections(next);
-    saveSelections(next);
     if (!family) location.hash = '#challenge';
   };
 
@@ -416,7 +425,7 @@ function App() {
   return <div className={`exhibit-app ${route === 'rooms' ? 'at-hall' : ''} ${route === 'room' ? 'at-collection' : ''} ${challenge ? 'at-challenge' : ''}`}>
     <a className="skip" href="#main" onClick={(event) => { event.preventDefault(); main.current.focus(); }}>
       <Bilingual en="Skip to the exhibition" zh="跳至展覽內容"/></a>
-    <Header route={challenge ? 'challenge' : route}/>
+    <Header route={challenge ? 'challenge' : route} galleryOpen={galleryOpen}/>
     <main id="main" tabIndex={-1} ref={main}>{content}</main>
     <footer className="study-footer" lang="en">{studyTitle}</footer>
   </div>;
