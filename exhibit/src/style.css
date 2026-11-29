@@ -43,26 +43,72 @@ img { display: block; width: 100%; height: auto; }
 .masthead nav a { font-size: .875rem; color: var(--grey); text-decoration: none; }
 .masthead nav a:hover, .masthead nav a[aria-current] { color: var(--text); text-decoration: underline; }
 
-.challenge { width: min(100% - 2 * clamp(1.1rem, 5vw, 5rem), 68rem); padding-block: clamp(2rem, 3.5vw, 3.55rem) 1.5rem; }
-.challenge-intro {
-  display: grid;
-  grid-template-columns: 1fr minmax(10rem, 15rem);
-  align-items: end;
-  gap: 1rem 2rem;
-  margin-bottom: clamp(1.35rem, 3.2vw, 2.7rem);
+.at-challenge main {
+  overflow: hidden;
+  min-height: calc(100vh - 4.4rem);
+  background:
+    linear-gradient(90deg, #15151588, #111 19%, #111 81%, #15151588),
+    url('/materials/filigree.webp') 50% 0 / 17rem auto;
 }
+.challenge {
+  --question-drop: clamp(3.5rem, 20vh, 11rem);
+  isolation: isolate;
+  position: relative;
+  width: min(100% - 2 * clamp(1.1rem, 5vw, 5rem), 68rem);
+  min-height: calc(100vh - 4.4rem);
+  padding-block: clamp(2rem, 3.5vw, 3.65rem) 1.5rem;
+}
+.challenge::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -2rem;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  background:
+    url('/materials/rosette.webp') 50% -9.5rem / clamp(27rem, 72vw, 56rem) auto no-repeat,
+    radial-gradient(ellipse at 50% 15%, #333, transparent 65%),
+    url('/materials/grain.webp');
+}
+.challenge-intro { text-align: center; margin-bottom: clamp(1.45rem, 3.2vw, 2.6rem); }
 .eyebrow { font-size: .82rem; letter-spacing: .13em; text-transform: uppercase; color: var(--grey); }
-.challenge h1 { margin-top: .75rem; font-size: clamp(2.8rem, 6.7vw, 5.75rem); line-height: .93; }
+.round-label { display: flex; justify-content: center; align-items: center; gap: .8rem; color: #d1d1d1; }
+.round-label::before, .round-label::after { content: ''; width: 2rem; height: 1px; background: #929292; }
+.challenge h1 {
+  position: relative;
+  max-width: 14ch;
+  margin: .8rem auto 0;
+  font-size: clamp(2.8rem, 6.4vw, 5.55rem);
+  line-height: .96;
+  text-wrap: balance;
+  text-shadow: 0 3px 16px #000, 0 1px 7px #000;
+}
 .challenge h1 em { font-weight: inherit; }
-.challenge-instruction { color: var(--grey); font-size: .95rem; padding-block: 0 .3rem; }
+.challenge-instruction { margin: 1rem auto 0; color: #ddd; font-size: .95rem; text-shadow: 0 2px 8px #000; }
+.has-intro h1 { animation: question-rise 1.26s cubic-bezier(.22,.7,.22,1) both; }
+.has-intro :is(.round-label, .challenge-instruction, .challenge-footer) { animation: uncover .46s 1.18s ease-out both; }
+.has-intro .challenge-print { animation: print-rise .62s calc(.99s + var(--print-order) * .11s) cubic-bezier(.2,.7,.22,1) both; }
+
+@keyframes question-rise {
+  0% { opacity: 0; transform: translateY(var(--question-drop)) scale(.94); }
+  28%, 53% { opacity: 1; transform: translateY(var(--question-drop)) scale(1); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes print-rise {
+  from { visibility: hidden; opacity: 0; transform: translateY(3.25rem); }
+  1% { visibility: visible; }
+  to { visibility: visible; opacity: 1; transform: translateY(0); }
+}
+@keyframes uncover { from { opacity: 0; } to { opacity: 1; } }
 .challenge-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.55rem, 2.3vw, 1.8rem); }
 .challenge-print { display: flex; flex-direction: column; align-items: stretch; width: 100%; border: 0; padding: 0; background: transparent; text-align: left; }
 .challenge-print:disabled { cursor: default; opacity: 1; }
 .challenge-mount {
   display: block;
-  border: 1px solid #5d5d5d;
-  padding: clamp(.25rem, .85vw, .68rem);
-  background: #282828;
+  border: 1px solid #858585;
+  padding: clamp(.29rem, 1vw, .8rem);
+  background: #363636 url('/materials/grain.webp');
+  box-shadow: inset 0 0 0 2px #202020, inset 0 0 0 3px #666, 0 10px 24px #0007;
   transition: border-color .25s, background-color .25s, transform .35s;
 }
 .challenge-print:not(:disabled):hover .challenge-mount { border-color: #eee; background: #4a4a4a; transform: translateY(-4px); }
@@ -70,7 +116,7 @@ img { display: block; width: 100%; height: auto; }
 .challenge-caption { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .55rem; padding: .65rem .05rem .1rem; font-size: .875rem; color: #ddd; }
 .answer-mark, .selection-mark { padding: .12rem .45rem; border: 1px solid #777; font-size: .78rem; }
 .answer-mark { background: #eee; color: #111; border-color: #eee; }
-.is-answer .challenge-mount { border-color: #f5f5f5; background: #e7e7e7; }
+.is-answer .challenge-mount { border-color: #f5f5f5; background-color: #e7e7e7; box-shadow: inset 0 0 0 2px #777, inset 0 0 0 3px #ececec, 0 10px 24px #0007; }
 .challenge-reveal {
   display: flex;
   flex-wrap: wrap;
@@ -102,7 +148,7 @@ img { display: block; width: 100%; height: auto; }
 .button-light:hover { background: #cfcfcf; border-color: #cfcfcf; }
 .button-light:focus-visible { outline-color: #eee; }
 .button-outline:hover { background: #343434; }
-.challenge-footer { margin-top: 2rem; padding-block: .9rem; color: #bcbcbc; font-size: .84rem; border-top: 1px solid var(--line); }
+.challenge-footer { margin-top: 2rem; padding-block: .9rem; color: #bcbcbc; font-size: .84rem; text-align: center; border-top: 1px solid var(--line); }
 .arrow-right, .arrow-left { display: inline-block; width: .48em; height: .48em; border-right: 1px solid currentColor; border-top: 1px solid currentColor; transform: rotate(45deg); }
 .arrow-left { transform: rotate(-135deg); }
 
@@ -157,8 +203,9 @@ img { display: block; width: 100%; height: auto; }
   max-width: calc(100% - 2rem);
   padding: .75rem 1rem .85rem;
   color: #eee;
-  background: #151515e6;
-  border-left: 1px solid #eee;
+  background: linear-gradient(90deg, #151515, #151515ce), url('/materials/filigree.webp') right 20% / 12rem auto;
+  border: 1px solid #767676;
+  box-shadow: inset 0 0 0 3px #171717, 0 5px 16px #0004;
   pointer-events: none;
 }
 .hall-sign h1 { font-size: clamp(1.7rem, 3vw, 2.75rem); }
@@ -251,17 +298,27 @@ img { display: block; width: 100%; height: auto; }
 .dialog-copy h2 { margin: .5rem 0 1.1rem; font-size: clamp(1.85rem, 4vw, 2.8rem); }
 .dialog-copy .button { min-height: 2.5rem; padding-inline: .65rem; font-size: .84rem; }
 
-.at-collection { background: #ededed; color: #171717; }
+.at-collection { background: #ededed url('/materials/grain.webp'); color: #171717; }
 .at-collection .masthead { background: #111; color: #eee; }
 .collection { padding-block: clamp(2rem, 5vw, 4.1rem) 4rem; }
 .back { display: inline-flex; gap: .45rem; align-items: center; font-size: .875rem; }
-.collection-heading { margin-block: 1.35rem clamp(1.4rem, 4vw, 3rem); }
+.collection-heading {
+  margin-block: 1.35rem clamp(1.4rem, 4vw, 3rem);
+  padding: clamp(1.35rem, 4vw, 3rem);
+  color: #f1f1f1;
+  border: 1px solid #6c6c6c;
+  box-shadow: inset 0 0 0 4px #242424, inset 0 0 0 5px #505050;
+  background:
+    linear-gradient(90deg, #191919 20%, #1919196b 80%),
+    url('/materials/rosette.webp') right -3rem center / clamp(16rem, 47vw, 37rem) auto no-repeat,
+    #292929 url('/materials/grain.webp');
+}
 .collection-heading h1 { font-size: clamp(2.6rem, 7vw, 6.2rem); }
-.collection-heading .chinese { color: #515151; margin-left: .1em; font-size: .53em; }
-.collection-heading p { margin-top: .75rem; color: #555; }
+.collection-heading .chinese { color: #d5d5d5; margin-left: .1em; font-size: .53em; }
+.collection-heading p { margin-top: .75rem; color: #ddd; }
 .print-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(1rem, 7vw, 6.5rem); }
 .print-grid a { display: block; text-decoration: none; }
-.collection-mount { display: block; border: 1px solid #aaa; padding: clamp(.35rem, 1vw, .72rem); background: #d5d5d5; transition: border-color .25s, transform .3s; }
+.collection-mount { display: block; border: 1px solid #999; padding: clamp(.35rem, 1vw, .72rem); background: #d5d5d5 url('/materials/grain.webp'); box-shadow: inset 0 0 0 2px #ededed, inset 0 0 0 3px #aaa; transition: border-color .25s, transform .3s; }
 .print-grid a:hover .collection-mount { border-color: #222; transform: translateY(-3px); }
 .print-grid figcaption { padding-top: .45rem; color: #444; font-size: .77rem; letter-spacing: .07em; }
 .selected-print { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem 3rem; align-items: start; margin-bottom: 3.2rem; }
@@ -276,9 +333,8 @@ img { display: block; width: 100%; height: auto; }
 @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (max-width: 43rem) {
-  .challenge-intro { grid-template-columns: 1fr; gap: .7rem; }
-  .challenge-instruction { padding: 0; max-width: 31rem; }
-  .desktop-break { display: none; }
+  .challenge-instruction { max-width: 22rem; }
+  .challenge::before { background-position: 50% -2.5rem, 50% 0, 0 0; }
   .challenge-caption { align-items: flex-start; flex-direction: column; font-size: .83rem; }
   .hall-sign { top: 4.9rem; }
   .hall-sign p { font-size: .81rem; }
@@ -304,4 +360,5 @@ img { display: block; width: 100%; height: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .has-intro :is(h1, .round-label, .challenge-instruction, .challenge-footer, .challenge-print) { animation: none; }
 }
